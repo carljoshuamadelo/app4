@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | Timplabrew</title>
+    <!-- Reset and Custom CSS -->
+    <link rel="stylesheet" href="{{ base_url }}/static/style.css?v=5">
+</head>
+
+<body>
+    <header>
+        <div class="header-left">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img src="{{ base_url }}/img/logo.png" alt="Timplabrew Logo" style="height: 88px; width: auto;">
+            </a>
+        </div>
+        <div class="header-center">
+            <a href="{{ base_url }}/" class="navbar-brand">TIMPLA BREW</a>
+            <nav class="main-nav">
+                <a href="{{ base_url }}/#home">Home</a>
+                <a href="{{ base_url }}/#products">Products</a>
+                <!-- Keep these separate pages just in case, or link to sections if we built them in -->
+                <a href="{{ base_url }}/about">About Us</a>
+                <a href="{{ base_url }}/contact">Contact Us</a>
+            </nav>
+        </div>
+        <div class="header-right auth-links">
+            <a href="#" id="openRegisterModal">register/login</a>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Registration Modal Overlay -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal-content">
+            <span class="modal-close" id="closeRegisterModal">&times;</span>
+            <h3 style="margin-top:0; font-family: 'Oswald', sans-serif; letter-spacing: 2px;">JOIN TIMPLABREW</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 2rem; color: #666;">Create an account to order ahead and earn
+                points.</p>
+
+            <form method="POST" action="{{ base_url }}/register">
+                <div>
+                    <label class="form-label" for="email">Email address</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+                <div>
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 1rem;">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer with spacing -->
+    <footer>
+        <p>&copy; 2026 Timplabrew Coffee by Joshua Madeloe. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Modal Interaction Logic
+        const modal = document.getElementById('registerModal');
+        const openBtn = document.getElementById('openRegisterModal');
+        const closeBtn = document.getElementById('closeRegisterModal');
+
+        openBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            modal.classList.add('active');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Close on outside click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+
+</html>

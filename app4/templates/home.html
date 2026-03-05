@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- HOME SECTION -->
+<section id="home" class="content-section" style="
+    text-align: center;
+    padding-top: 10rem;
+    padding-bottom: 10rem;
+    background-image: url('{{ base_url }}/img/homebackground.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+    max-width: 100%;
+    margin: 0;
+    border-bottom: 1px solid var(--color-border);
+">
+    <!-- Dark overlay for readability -->
+    <div style="
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(20, 14, 10, 0.45);
+    "></div>
+    <!-- Text on top of overlay -->
+    <div style="position: relative; z-index: 1;">
+        <h1 style="font-size: 3.5rem; letter-spacing: 2px; color: #FFFFFF; text-shadow: 0 2px 12px rgba(0,0,0,0.5);">
+            CRAFTED WITH INTENTION</h1>
+        <p
+            style="max-width: 600px; margin: 2rem auto; font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,0.85);">
+            Welcome to Timplabrew. We source the finest beans and roast them with precision to bring you an unparalleled
+            coffee experience.
+        </p>
+        <a href="#products" class="btn-primary" style="width: auto; margin-top: 1rem;">View Our Menu</a>
+    </div>
+</section>
+
+<!-- PRODUCTS SECTION -->
+<section id="products" class="content-section">
+    <h2 class="section-title">Our Coffee</h2>
+    <div class="item-grid">
+        {% for product in product_items %}
+        <div class="item-card" style="padding: 0; overflow: hidden; text-align: left;">
+            <img src="{{ base_url }}/img/{{ product.image }}" alt="{{ product.name }}"
+                style="width: 100%; height: 220px; object-fit: cover; display: block;">
+            <div style="padding: 1.5rem;">
+                <h4 style="margin-bottom: 0.25rem;">{{ product.name }}</h4>
+                <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">{{ product.brand }} • {{
+                    product.stock }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                    <div class="item-price" style="margin: 0;">₱{{ product.price }}</div>
+                    <button class="add-to-cart-btn"
+                        onclick="addToCart('{{ product.id }}', '{{ product.name }}', '{{ product.price }}')"
+                        style="background: var(--color-black); color: var(--color-white); border: none;
+                                   padding: 0.5rem 1rem; font-family: 'Oswald', sans-serif; text-transform: uppercase;
+                                   letter-spacing: 1px; font-size: 0.8rem; cursor: pointer; transition: background 0.3s;">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- CART SIDEBAR -->
+<div id="cart-overlay" onclick="toggleCart()"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:3000;">
+</div>
+<div id="cart-sidebar" style="
+    position: fixed; top: 0; right: -340px; width: 320px; height: 100%;
+    background: var(--color-white); z-index: 3001; padding: 1.5rem;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.15); transition: right 0.35s ease;
+    display: flex; flex-direction: column; overflow-y: auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h3 style="margin: 0; font-family: 'Oswald', sans-serif; letter-spacing: 2px;">YOUR CART</h3>
+        <span onclick="toggleCart()" style="font-size: 2rem; cursor: pointer; line-height: 1;">&times;</span>
+    </div>
+    <div id="cart-items" style="flex: 1;"></div>
+    <div id="cart-footer"
+        style="border-top: 1px solid var(--color-border); padding-top: 1.5rem; margin-top: 1rem; display: none;">
+        <div
+            style="display: flex; justify-content: space-between; font-family: 'Oswald', sans-serif; font-size: 1.1rem; margin-bottom: 1.5rem;">
+            <span>TOTAL</span>
+            <span id="cart-total">₱0.00</span>
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="openCheckoutModal()">Proceed to Checkout</button>
+    </div>
+</div>
+
+<!-- CART ICON (fixed bottom-right) -->
+<button onclick="toggleCart()" id="cart-btn" style="
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--color-brown); color: white; border: none;
+    width: 56px; height: 56px; border-radius: 50%;
+    font-size: 1.4rem; cursor: pointer; z-index: 2000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: background 0.3s;">
+    🛒 <span id="cart-count" style="
+        position: absolute; top: -4px; right: -4px;
+        background: var(--color-black); color: white;
+        width: 20px; height: 20px; border-radius: 50%;
+        font-size: 0.65rem; display: none; align-items: center; justify-content: center;
+        font-family: 'Oswald', sans-serif;">0</span>
+</button>
+
+<!-- CHECKOUT MODAL -->
+<div id="checkout-overlay"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(20,14,10,0.6); z-index:4000; backdrop-filter:blur(4px); justify-content:center; align-items:center;">
+    <div
+        style="background:var(--color-white); width:100%; max-width:500px; max-height:90vh; overflow-y:auto;
+                border-top: 4px solid var(--color-brown); box-shadow: 0 25px 50px rgba(0,0,0,0.3); padding: 2.5rem; position:relative;">
+        <span onclick="closeCheckoutModal()"
+            style="position:absolute; top:1rem; right:1.5rem; font-size:2rem; cursor:pointer; font-family:'Oswald',sans-serif; font-weight:300; line-height:1;">&times;</span>
+
+        <h3 style="font-family:'Oswald',sans-serif; letter-spacing:2px; text-transform:uppercase; margin:0 0 0.5rem;">
+            Checkout</h3>
+        <p class="text-muted" style="font-size:0.9rem; margin-bottom:2rem;">Fill in your details below to place your
+            order.</p>
+
+        <form id="checkout-form" method="POST" action="{{ base_url }}/checkout" onsubmit="injectCart(event)">
+            <input type="hidden" name="cart_data" id="cart-data-field">
+
+            <div style="margin-bottom:1.25rem;">
+                <label class="form-label" for="co-name">Full Name</label>
+                <input class="form-control" type="text" id="co-name" name="name" placeholder="Juan dela Cruz" required>
+            </div>
+            <div style="margin-bottom:1.25rem;">
+                <label class="form-label" for="co-email">Email Address</label>
+                <input class="form-control" type="email" id="co-email" name="email" placeholder="you@example.com"
+                    required>
+            </div>
+            <div style="margin-bottom:1.25rem;">
+                <label class="form-label" for="co-phone">Phone Number</label>
+                <input class="form-control" type="tel" id="co-phone" name="phone" placeholder="09XX-XXX-XXXX" required>
+            </div>
+
+            <!-- Pickup toggle -->
+            <div
+                style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.5rem; padding:1rem; background:var(--color-offwhite); border:1px solid var(--color-border);">
+                <input type="checkbox" id="co-pickup" name="pickup" onchange="toggleAddress(this)"
+                    style="width:16px; height:16px; accent-color:var(--color-brown); cursor:pointer;">
+                <label for="co-pickup"
+                    style="font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:0.8rem; letter-spacing:1px; cursor:pointer; margin:0;">Store
+                    Pickup (skip delivery address)</label>
+            </div>
+
+            <div id="address-block" style="margin-bottom:1.75rem;">
+                <label class="form-label" for="co-address">Delivery Address</label>
+                <input class="form-control" type="text" id="co-address" name="address"
+                    placeholder="Street, Barangay, City" required>
+            </div>
+
+            <!-- Order mini-summary -->
+            <div id="co-summary"
+                style="background:var(--color-offwhite); border:1px solid var(--color-border); padding:1.25rem; margin-bottom:1.75rem;">
+                <div
+                    style="font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:0.8rem; letter-spacing:2px; margin-bottom:1rem;">
+                    Your Order</div>
+                <div id="co-items"></div>
+                <div
+                    style="display:flex; justify-content:space-between; border-top:1px solid var(--color-border); padding-top:0.75rem; margin-top:0.75rem; font-family:'Oswald',sans-serif;">
+                    <span>TOTAL</span>
+                    <span id="co-total" style="color:var(--color-brown);">₱0.00</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;">Place Order →</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let cart = {};
+
+    function addToCart(id, name, price) {
+        if (cart[id]) {
+            cart[id].qty += 1;
+        } else {
+            cart[id] = { name, price: parseFloat(price), qty: 1 };
+        }
+        renderCart();
+        openCart();
+    }
+
+    function removeFromCart(id) {
+        delete cart[id];
+        renderCart();
+    }
+
+    function changeQty(id, delta) {
+        if (cart[id]) {
+            cart[id].qty += delta;
+            if (cart[id].qty <= 0) delete cart[id];
+        }
+        renderCart();
+    }
+
+    function renderCart() {
+        const items = Object.entries(cart);
+        const container = document.getElementById('cart-items');
+        const footer = document.getElementById('cart-footer');
+        const countEl = document.getElementById('cart-count');
+        const totalEl = document.getElementById('cart-total');
+
+        if (items.length === 0) {
+            container.innerHTML = '<p style="color:#888; text-align:center; margin-top: 3rem;">Your cart is empty.</p>';
+            footer.style.display = 'none';
+            countEl.style.display = 'none';
+            return;
+        }
+
+        let total = 0;
+        let totalQty = 0;
+        container.innerHTML = items.map(([id, item]) => {
+            total += item.price * item.qty;
+            totalQty += item.qty;
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding: 1rem 0; border-bottom: 1px solid var(--color-border);">
+                    <div style="flex:1;">
+                        <div style="font-family:'Oswald',sans-serif; letter-spacing:1px;">${item.name}</div>
+                        <div style="color: var(--color-brown); font-size:0.9rem; margin-top:0.25rem;">₱${item.price.toFixed(2)}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:0.5rem;">
+                        <button onclick="changeQty('${id}', -1)" style="width:28px;height:28px;border:1px solid #ccc;background:white;cursor:pointer;font-size:1rem;">−</button>
+                        <span style="min-width:20px; text-align:center;">${item.qty}</span>
+                        <button onclick="changeQty('${id}', 1)" style="width:28px;height:28px;border:1px solid #ccc;background:white;cursor:pointer;font-size:1rem;">+</button>
+                        <button onclick="removeFromCart('${id}')" style="margin-left:0.5rem;background:none;border:none;cursor:pointer;color:#999;font-size:1.2rem;">&times;</button>
+                    </div>
+                </div>`;
+        }).join('');
+
+        totalEl.textContent = `₱${total.toFixed(2)}`;
+        footer.style.display = 'block';
+        countEl.textContent = totalQty;
+        countEl.style.display = 'flex';
+    }
+
+    function openCart() {
+        document.getElementById('cart-sidebar').style.right = '0';
+        document.getElementById('cart-overlay').style.display = 'block';
+    }
+
+    function toggleCart() {
+        const sidebar = document.getElementById('cart-sidebar');
+        const overlay = document.getElementById('cart-overlay');
+        const isOpen = sidebar.style.right === '0px';
+        sidebar.style.right = isOpen ? '-340px' : '0';
+        overlay.style.display = isOpen ? 'none' : 'block';
+    }
+
+    function openCheckoutModal() {
+        if (Object.keys(cart).length === 0) return;
+        // Populate mini-summary
+        const items = Object.entries(cart);
+        let total = 0;
+        document.getElementById('co-items').innerHTML = items.map(([id, item]) => {
+            const sub = item.price * item.qty;
+            total += sub;
+            return `<div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.3rem 0;">
+                <span>${item.name} × ${item.qty}</span>
+                <span style="color:var(--color-brown);">₱${sub.toFixed(2)}</span>
+            </div>`;
+        }).join('');
+        document.getElementById('co-total').textContent = '₱' + total.toFixed(2);
+        const overlay = document.getElementById('checkout-overlay');
+        overlay.style.display = 'flex';
+    }
+
+    function closeCheckoutModal() {
+        document.getElementById('checkout-overlay').style.display = 'none';
+    }
+
+    // Close checkout modal on outside click
+    document.getElementById('checkout-overlay').addEventListener('click', function (e) {
+        if (e.target === this) closeCheckoutModal();
+    });
+
+    function toggleAddress(cb) {
+        const block = document.getElementById('address-block');
+        const input = document.getElementById('co-address');
+        if (cb.checked) {
+            block.style.display = 'none';
+            input.removeAttribute('required');
+        } else {
+            block.style.display = 'block';
+            input.setAttribute('required', '');
+        }
+    }
+
+    function injectCart(e) {
+        document.getElementById('cart-data-field').value = JSON.stringify(cart);
+    }
+</script>
+{% endblock %}
